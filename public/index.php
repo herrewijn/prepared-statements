@@ -1,0 +1,56 @@
+<?php
+    // connect with DB
+    try {
+        $pdo = require __DIR__ . '/../config/database.php';
+    } catch (PDOException $e) {
+        echo '<p style="color: red">Could not connect to the database.</p>';
+        exit;
+    }
+
+    // form handler UNSAFE
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && $_POST['action'] === 'unsafe_insert') {
+        $pdo->exec(
+            "INSERT INTO accounts (naam, email) VALUES ('{$_POST['naam']}', '{$_POST['email']}')"
+        );
+    }
+
+    // form handler PREPARED STATEMENT
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && $_POST['action'] === 'prepared_statement') {
+        $statement = $pdo->prepare(
+            'INSERT INTO accounts (naam, email) VALUES (?, ?)'
+        );
+        $statement->execute([$_POST['naam'], $_POST['email']]);
+    }
+?>
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PHP demo page</title>
+</head>
+<body>
+    <h2>php demo page</h2>
+
+    <!-- form prepared statement -->
+    <h3>Insert with prepared statement</h3>
+    <form method="post">
+        <input type="hidden" name="action" value="prepared_statement">
+
+        <input type="text" name="naam" placeholder="naam">
+        <input type="text" name="email" placeholder="email">
+        <button type="submit">Add account</button>
+    </form>
+
+    <!-- form unsafe insert -->
+    <h3>Unsafe insert</h3>
+    <form method="post">
+        <input type="hidden" name="action" value="unsafe_insert">
+
+        <input type="text" name="naam" placeholder="naam">
+        <input type="text" name="email" placeholder="email">
+        <button type="submit">Add account</button>
+    </form>
+
+</body>
+</html>
