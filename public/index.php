@@ -21,6 +21,17 @@
         );
         $statement->execute([$_POST['naam'], $_POST['email']]);
     }
+    
+    // form handler STORED PROCEDURE
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'stored_procedure') {
+        $statement = $pdo->prepare(
+            'CALL SP_maak_account(:naam, :email, @nieuw_id)'
+        );
+        $statement->execute(['naam' => $_POST['naam'],'email' => $_POST['email']]);
+        $statement->closeCursor();
+
+        $id = $pdo->query('SELECT @nieuw_id')->fetchColumn();
+    }
 ?>
 
 
@@ -51,6 +62,22 @@
         <input type="text" name="email" placeholder="email">
         <button type="submit">Add account</button>
     </form>
+
+    <!-- form stored procedure -->
+    <h3>Insert with stored procedure</h3>
+    <form method="post">
+        <input type="hidden" name="action" value="stored_procedure">
+
+        <input type="text" name="naam" placeholder="naam">
+        <input type="text" name="email" placeholder="email">
+        <button type="submit">Add account</button>
+    </form>
+
+    <?php if (isset($id)): ?>
+        <script>
+            alert('Account toegevoegd met ID: <?= $id ?>');
+        </script>
+    <?php endif; ?>
 
 </body>
 </html>
